@@ -3,9 +3,9 @@ package banking.domain;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-record Transaction(Type type, BigDecimal amount, LocalDate date) {
+public record Transaction(Type type, BigDecimal amount, LocalDate date) {
 
-    enum Type {
+    public enum Type {
         DEPOSIT,
         WITHDRAWAL,
         TRANSFER_OUT,

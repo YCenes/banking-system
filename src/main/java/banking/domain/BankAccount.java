@@ -32,6 +32,10 @@ public abstract class BankAccount {
         return balance;
     }
 
+    public final List<Transaction> getTransactionHistory() {
+        return List.copyOf(transactions);
+    }
+
     public final void deposit(BigDecimal amount, LocalDate date) {
         BigDecimal validAmount = validateTransaction(amount, date);
         balance = balance.add(validAmount);
