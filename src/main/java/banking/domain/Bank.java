@@ -1,8 +1,12 @@
 package banking.domain;
 
+import banking.domain.exception.AccountNotFoundException;
 import banking.domain.exception.DuplicateAccountException;
 import banking.domain.exception.InvalidAccountDataException;
+import banking.domain.exception.InvalidTransactionException;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -32,6 +36,33 @@ public final class Bank {
         };
 
         accounts.put(normalizedNumber, account);
+        return account;
+    }
+
+    public void transfer(String sourceNumber, String targetNumber,
+                         BigDecimal amount, LocalDate date) {
+        BankAccount source = requireAccount(sourceNumber);
+        BankAccount target = requireAccount(targetNumber);
+
+        if (source == target) {
+            throw new InvalidTransactionException(
+                    "Gönderen ve alıcı hesap aynı olamaz.");
+        }
+
+        source.transferTo(target, amount, date);
+    }
+
+    private BankAccount requireAccount(String accountNumber) {
+        if (accountNumber == null || accountNumber.isBlank()) {
+            throw new InvalidAccountDataException("Hesap numarası boş olamaz.");
+        }
+
+        String normalizedNumber = accountNumber.strip();
+        BankAccount account = accounts.get(normalizedNumber);
+        if (account == null) {
+            throw new AccountNotFoundException(normalizedNumber);
+        }
+
         return account;
     }
 }

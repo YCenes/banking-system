@@ -40,17 +40,33 @@ public abstract class BankAccount {
 
     public final void withdraw(BigDecimal amount, LocalDate date) {
         BigDecimal validAmount = validateTransaction(amount, date);
-        BigDecimal remainingBalance = balance.subtract(validAmount);
+        balance = balanceAfterDebit(validAmount);
+        transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, validAmount, date));
+    }
+
+    final void transferTo(BankAccount target, BigDecimal amount, LocalDate date) {
+        BigDecimal validAmount = validateTransaction(amount, date);
+        BigDecimal sourceBalance = balanceAfterDebit(validAmount);
+        BigDecimal targetBalance = target.balance.add(validAmount);
+
+        balance = sourceBalance;
+        target.balance = targetBalance;
+        transactions.add(new Transaction(Transaction.Type.TRANSFER_OUT, validAmount, date));
+        target.transactions.add(
+                new Transaction(Transaction.Type.TRANSFER_IN, validAmount, date));
+    }
+
+    private BigDecimal balanceAfterDebit(BigDecimal amount) {
+        BigDecimal remainingBalance = balance.subtract(amount);
         BigDecimal minimumBalance = minimumBalanceAfterWithdrawal();
 
         if (remainingBalance.compareTo(minimumBalance) < 0) {
             throw new InsufficientFundsException(
-                    "Çekim sonrası bakiye en az " + minimumBalance.toPlainString()
+                    "İşlem sonrası bakiye en az " + minimumBalance.toPlainString()
                             + " TL olmalıdır.");
         }
 
-        balance = remainingBalance;
-        transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, validAmount, date));
+        return remainingBalance;
     }
 
     protected abstract BigDecimal minimumBalanceAfterWithdrawal();

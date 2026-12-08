@@ -7,6 +7,8 @@ record Transaction(Type type, BigDecimal amount, LocalDate date) {
 
     enum Type {
         DEPOSIT,
-        WITHDRAWAL
+        WITHDRAWAL,
+        TRANSFER_OUT,
+        TRANSFER_IN
     }
 }
