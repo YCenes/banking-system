@@ -1,4 +1,6 @@
-package banking;
+package banking.domain;
+
+import banking.domain.exception.InvalidAccountDataException;
 
 import org.junit.jupiter.api.Test;
 

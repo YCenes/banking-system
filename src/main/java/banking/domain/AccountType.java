@@ -1,4 +1,4 @@
-package banking;
+package banking.domain;
 
 public enum AccountType {
     CHECKING,

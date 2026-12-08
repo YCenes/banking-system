@@ -1,4 +1,7 @@
-package banking;
+package banking.domain;
+
+import banking.domain.exception.DuplicateAccountException;
+import banking.domain.exception.InvalidAccountDataException;
 
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;

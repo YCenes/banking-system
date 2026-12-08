@@ -1,4 +1,4 @@
-package banking;
+package banking.domain.exception;
 
 public final class DuplicateAccountException extends BankingException {
 

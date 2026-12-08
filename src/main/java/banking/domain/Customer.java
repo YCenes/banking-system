@@ -1,4 +1,6 @@
-package banking;
+package banking.domain;
+
+import banking.domain.exception.InvalidAccountDataException;
 
 public record Customer(String id, String name) {
 

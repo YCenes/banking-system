@@ -1,4 +1,4 @@
-package banking;
+package banking.domain.exception;
 
 public abstract class BankingException extends RuntimeException {
 
