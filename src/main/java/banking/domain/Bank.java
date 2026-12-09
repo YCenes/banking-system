@@ -52,6 +52,10 @@ public final class Bank {
         source.transferTo(target, amount, date);
     }
 
+    public void freezeAccount(String accountNumber) {
+        requireAccount(accountNumber).freeze();
+    }
+
     private BankAccount requireAccount(String accountNumber) {
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new InvalidAccountDataException("Hesap numarası boş olamaz.");
