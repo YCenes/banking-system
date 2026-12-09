@@ -52,6 +52,18 @@ public final class Bank {
         source.transferTo(target, amount, date);
     }
 
+    public BigDecimal deposit(String accountNumber, BigDecimal amount, LocalDate date) {
+        BankAccount account = requireAccount(accountNumber);
+        account.deposit(amount, date);
+        return account.getBalance();
+    }
+
+    public BigDecimal withdraw(String accountNumber, BigDecimal amount, LocalDate date) {
+        BankAccount account = requireAccount(accountNumber);
+        account.withdraw(amount, date);
+        return account.getBalance();
+    }
+
     private BankAccount requireAccount(String accountNumber) {
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new InvalidAccountDataException("Hesap numarası boş olamaz.");
