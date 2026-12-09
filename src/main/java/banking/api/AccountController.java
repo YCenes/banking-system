@@ -4,6 +4,7 @@ import banking.domain.AccountType;
 import banking.domain.Bank;
 import banking.domain.BankAccount;
 import banking.domain.Customer;
+import banking.domain.Transaction;
 import banking.domain.exception.AccountNotFoundException;
 import banking.domain.exception.DuplicateAccountException;
 import banking.domain.exception.InsufficientFundsException;
@@ -12,10 +13,12 @@ import banking.domain.exception.InvalidTransactionException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -76,6 +79,22 @@ public class AccountController {
         synchronized (bank) {
             bank.transfer(sourceNumber, request.targetAccountNumber(),
                     request.amount(), request.date());
+        }
+    }
+
+    @GetMapping("/{accountNumber}/balance")
+    public BalanceResponse getBalance(
+            @PathVariable("accountNumber") String accountNumber) {
+        synchronized (bank) {
+            return new BalanceResponse(bank.getBalance(accountNumber));
+        }
+    }
+
+    @GetMapping("/{accountNumber}/transactions")
+    public List<Transaction> getTransactionHistory(
+            @PathVariable("accountNumber") String accountNumber) {
+        synchronized (bank) {
+            return bank.getTransactionHistory(accountNumber);
         }
     }
 

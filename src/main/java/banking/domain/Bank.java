@@ -8,6 +8,7 @@ import banking.domain.exception.InvalidTransactionException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class Bank {
@@ -62,6 +63,14 @@ public final class Bank {
         BankAccount account = requireAccount(accountNumber);
         account.withdraw(amount, date);
         return account.getBalance();
+    }
+
+    public BigDecimal getBalance(String accountNumber) {
+        return requireAccount(accountNumber).getBalance();
+    }
+
+    public List<Transaction> getTransactionHistory(String accountNumber) {
+        return requireAccount(accountNumber).getTransactionHistory();
     }
 
     private BankAccount requireAccount(String accountNumber) {
