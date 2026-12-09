@@ -69,6 +69,16 @@ public class AccountController {
         }
     }
 
+    @PostMapping("/{sourceNumber}/transfers")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void transfer(@PathVariable("sourceNumber") String sourceNumber,
+                         @RequestBody TransferRequest request) {
+        synchronized (bank) {
+            bank.transfer(sourceNumber, request.targetAccountNumber(),
+                    request.amount(), request.date());
+        }
+    }
+
     @ExceptionHandler(AccountNotFoundException.class)
     ProblemDetail accountNotFound(AccountNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(
@@ -97,6 +107,12 @@ public class AccountController {
     ProblemDetail duplicateAccount(DuplicateAccountException exception) {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    public record TransferRequest(
+            String targetAccountNumber,
+            BigDecimal amount,
+            LocalDate date) {
     }
 
     public record MoneyRequest(BigDecimal amount, LocalDate date) {
