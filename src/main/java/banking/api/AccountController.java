@@ -5,6 +5,7 @@ import banking.domain.Bank;
 import banking.domain.BankAccount;
 import banking.domain.Customer;
 import banking.domain.Transaction;
+import banking.domain.exception.AccountFrozenException;
 import banking.domain.exception.AccountNotFoundException;
 import banking.domain.exception.DuplicateAccountException;
 import banking.domain.exception.InsufficientFundsException;
@@ -106,6 +107,21 @@ public class AccountController {
         synchronized (bank) {
             return bank.getTransactionHistory(accountNumber);
         }
+    }
+
+    @PostMapping("/{accountNumber}/freeze")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void freezeAccount(
+            @PathVariable("accountNumber") String accountNumber) {
+        synchronized (bank) {
+            bank.freezeAccount(accountNumber);
+        }
+    }
+
+    @ExceptionHandler(AccountFrozenException.class)
+    ProblemDetail accountFrozen(AccountFrozenException exception) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(AccountNotFoundException.class)
