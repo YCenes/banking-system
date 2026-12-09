@@ -79,6 +79,10 @@ public final class Bank {
         return requireAccount(accountNumber).getTransactionHistory();
     }
 
+    public void freezeAccount(String accountNumber) {
+        requireAccount(accountNumber).freeze();
+    }
+
     private BankAccount requireAccount(String accountNumber) {
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new InvalidAccountDataException("Hesap numarası boş olamaz.");

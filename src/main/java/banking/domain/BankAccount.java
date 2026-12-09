@@ -1,5 +1,6 @@
 package banking.domain;
 
+import banking.domain.exception.AccountFrozenException;
 import banking.domain.exception.InsufficientFundsException;
 import banking.domain.exception.InvalidTransactionException;
 
@@ -17,6 +18,7 @@ public abstract class BankAccount {
     private final List<Transaction> transactions = new ArrayList<>();
     private BigDecimal balance = BigDecimal.ZERO;
     private YearMonth lastInterestMonth;
+    private boolean frozen;
 
     BankAccount(String accountNumber, Customer customer) {
         this.accountNumber = accountNumber;
@@ -39,19 +41,38 @@ public abstract class BankAccount {
         return List.copyOf(transactions);
     }
 
+    public boolean isFrozen() {
+        return frozen;
+    }
+
+    final void freeze() {
+        requireActive();
+        frozen = true;
+    }
+
+    private void requireActive() {
+        if (frozen) {
+            throw new AccountFrozenException(accountNumber);
+        }
+    }
+
     public final void deposit(BigDecimal amount, LocalDate date) {
+        requireActive();
         BigDecimal validAmount = validateTransaction(amount, date);
         balance = balance.add(validAmount);
         transactions.add(new Transaction(Transaction.Type.DEPOSIT, validAmount, date));
     }
 
     public final void withdraw(BigDecimal amount, LocalDate date) {
+        requireActive();
         BigDecimal validAmount = validateTransaction(amount, date);
         balance = balanceAfterDebit(validAmount);
         transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, validAmount, date));
     }
 
     final void transferTo(BankAccount target, BigDecimal amount, LocalDate date) {
+        requireActive();
+        target.requireActive();
         BigDecimal validAmount = validateTransaction(amount, date);
         BigDecimal sourceBalance = balanceAfterDebit(validAmount);
         BigDecimal targetBalance = target.balance.add(validAmount);
@@ -79,6 +100,7 @@ public abstract class BankAccount {
     protected abstract BigDecimal minimumBalanceAfterWithdrawal();
 
     public final void applyMonthlyInterest(LocalDate date) {
+        requireActive();
         if (date == null) {
             throw new InvalidTransactionException("Faiz uygulama tarihi belirtilmelidir.");
         }
