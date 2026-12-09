@@ -82,6 +82,16 @@ public class AccountController {
         }
     }
 
+    @PostMapping("/{accountNumber}/monthly-interest")
+    public BalanceResponse applyMonthlyInterest(
+            @PathVariable("accountNumber") String accountNumber,
+            @RequestBody MonthlyInterestRequest request) {
+        synchronized (bank) {
+            return new BalanceResponse(
+                    bank.applyMonthlyInterest(accountNumber, request.date()));
+        }
+    }
+
     @GetMapping("/{accountNumber}/balance")
     public BalanceResponse getBalance(
             @PathVariable("accountNumber") String accountNumber) {
@@ -126,6 +136,9 @@ public class AccountController {
     ProblemDetail duplicateAccount(DuplicateAccountException exception) {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    public record MonthlyInterestRequest(LocalDate date) {
     }
 
     public record TransferRequest(

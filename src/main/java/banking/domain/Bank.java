@@ -65,6 +65,12 @@ public final class Bank {
         return account.getBalance();
     }
 
+    public BigDecimal applyMonthlyInterest(String accountNumber, LocalDate date) {
+        BankAccount account = requireAccount(accountNumber);
+        account.applyMonthlyInterest(date);
+        return account.getBalance();
+    }
+
     public BigDecimal getBalance(String accountNumber) {
         return requireAccount(accountNumber).getBalance();
     }
