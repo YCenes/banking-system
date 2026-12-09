@@ -4,7 +4,9 @@ import banking.domain.exception.InsufficientFundsException;
 import banking.domain.exception.InvalidTransactionException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +16,7 @@ public abstract class BankAccount {
     private final Customer customer;
     private final List<Transaction> transactions = new ArrayList<>();
     private BigDecimal balance = BigDecimal.ZERO;
+    private YearMonth lastInterestMonth;
 
     BankAccount(String accountNumber, Customer customer) {
         this.accountNumber = accountNumber;
@@ -74,6 +77,30 @@ public abstract class BankAccount {
     }
 
     protected abstract BigDecimal minimumBalanceAfterWithdrawal();
+
+    public final void applyMonthlyInterest(LocalDate date) {
+        if (date == null) {
+            throw new InvalidTransactionException("Faiz uygulama tarihi belirtilmelidir.");
+        }
+
+        YearMonth month = YearMonth.from(date);
+        if (lastInterestMonth != null && !month.isAfter(lastInterestMonth)) {
+            throw new InvalidTransactionException(
+                    "Faiz, son işlenen aydan sonraki bir ay için uygulanmalıdır.");
+        }
+
+        BigDecimal interest = balance.multiply(monthlyInterestRate())
+                .setScale(2, RoundingMode.HALF_UP);
+
+        if (interest.signum() > 0) {
+            balance = balance.add(interest);
+            transactions.add(new Transaction(Transaction.Type.INTEREST, interest, date));
+        }
+
+        lastInterestMonth = month;
+    }
+
+    protected abstract BigDecimal monthlyInterestRate();
 
     private BigDecimal validateTransaction(BigDecimal amount, LocalDate date) {
         if (amount == null || amount.signum() <= 0

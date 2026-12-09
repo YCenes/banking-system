@@ -9,6 +9,7 @@ public record Transaction(Type type, BigDecimal amount, LocalDate date) {
         DEPOSIT,
         WITHDRAWAL,
         TRANSFER_OUT,
-        TRANSFER_IN
+        TRANSFER_IN,
+        INTEREST
     }
 }
